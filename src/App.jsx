@@ -7,7 +7,6 @@ import 'leaflet.markercluster/dist/MarkerCluster.Default.css'
 import './App.css'
 import { DETAIL_CHUNK, g, entityInfo, STAV_GROUPS } from './poo-data.mjs'
 import AboutPage from './AboutPage.jsx'
-import FeedbackModal from './FeedbackModal.jsx'
 import Credits from './Credits.jsx'
 
 // ── 5 pilierov POO SR ─────────────────────────────────────────────────────────
@@ -244,7 +243,13 @@ function fmt(n) {
 }
 
 // ── Popup HTML ─────────────────────────────────────────────────────────────────
-function makePopup(p, meta, color) {
+// Texty z datasetu (názvy projektov, žiadateľov…) môžu obsahovať čokoľvek, čo žiadateľ zadal.
+// Do HTML popupu ich preto vkladáme len escapované a odkazy len ako https.
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
+const safeUrl = (u) => { try { const x = new URL(String(u).trim()); return x.protocol === 'https:' ? x.href : '' } catch { return '' } }
+
+function makePopup(raw, meta, color) {
+  const p = Object.fromEntries(Object.entries(raw || {}).map(([k, v]) => [k, typeof v === 'string' ? esc(v) : v]))
   const okres   = g(p,'okres','Okres')
   const kraj    = g(p,'kraj','Kraj')
   const kat     = g(p,'kód investície / reformy','kod investicie','kod')
@@ -261,7 +266,7 @@ function makePopup(p, meta, color) {
   const pravnaForma= g(p,'prijímateľ právna forma','žiadateľ právna forma','právna forma')
   const postavenie = g(p,'prijímateľ postavenie','žiadateľ postavenie')
   const datumPred  = g(p,'dátum predloženia žiadosti','datum predlozenia ziadosti')
-  const link       = g(p,'link crz','link_crz')
+  const link       = esc(safeUrl(g(raw,'link crz','link_crz')))
   const datum      = g(p,'dátum uzavretia zmluvy','datum uzavretia zmluvy','datum_zmluvy','datum zmluvy')
   const datumCrz   = g(p,'dátum crz','datum crz')
   const cislo      = g(p,'číslo zmluvy','cislo zmluvy')
@@ -302,8 +307,8 @@ function makePopup(p, meta, color) {
           ${pravnaForma ? `<span class="pc-entity-forma">${pravnaForma}</span>` : ''}
           ${ico ? `<span class="pc-entity-ico">
             IČO: <b>${ico}</b>
-            · <a href="https://www.finstat.sk/${ico}" target="_blank" rel="noopener">FinStat</a>
-            · <a href="https://orsr.sk/hladaj_ico.asp?ico=${ico}" target="_blank" rel="noopener">ORSR</a>
+            · <a href="https://www.finstat.sk/${ico}" target="_blank" rel="noopener noreferrer">FinStat</a>
+            · <a href="https://orsr.sk/hladaj_ico.asp?ico=${ico}" target="_blank" rel="noopener noreferrer">ORSR</a>
           </span>` : ''}
           ${icDph ? `<span class="pc-entity-ico">IČ DPH: ${icDph}${dic ? ' · DIČ: '+dic : ''}</span>` : ''}
         </div>` : ''}
@@ -335,7 +340,7 @@ function makePopup(p, meta, color) {
             ${celk>0?`<span>Celkom: ${fmt(celk)}</span>`:''}
           </div>
         </div>` : ''}
-      ${link ? `<a class="pc-btn" href="${link}" target="_blank" rel="noopener">📄 Zmluva CRZ →</a>` : ''}
+      ${link ? `<a class="pc-btn" href="${link}" target="_blank" rel="noopener noreferrer">📄 Zmluva CRZ →</a>` : ''}
     </div>`
 }
 
@@ -453,7 +458,6 @@ export default function App() {
     try { localStorage.setItem('poo-theme', theme) } catch { /* súkromný režim */ }
   }, [theme])
   const tileMode = theme
-  const [feedbackOpen, setFeedbackOpen] = useState(false)
   const tileLayerRef = useRef(null)
 
   // ── Načítaj JSON ─────────────────────────────────────────────────────────────
@@ -500,7 +504,7 @@ export default function App() {
     })
     L.control.zoom({ position:'topright' }).addTo(map)
     map.attributionControl.addAttribution(
-      'Dáta: <a href="https://data.slovensko.sk/datasety/ba6af44e-51ca-4590-9774-d4aac63cec82" target="_blank" rel="noopener">data.slovensko.sk</a> (ÚPPV, ISPO)')
+      'Dáta: <a href="https://data.slovensko.sk/datasety/ba6af44e-51ca-4590-9774-d4aac63cec82" target="_blank" rel="noopener noreferrer">data.slovensko.sk</a> (ÚPPV, ISPO)')
     // Celé Slovensko na každej obrazovke (aj na úzkom mobile)
     map.fitBounds([[47.73, 16.83], [49.61, 22.57]], { padding:[10, 10] })
 
@@ -531,7 +535,7 @@ export default function App() {
           },
           onEachFeature(f, layer) {
             const k = KRAJE.find(k => k.nuts === f.properties.NUTS_ID)
-            layer.bindTooltip(`<b>${k?.name || f.properties.NAME_LATN}</b>`,
+            layer.bindTooltip(`<b>${esc(k?.name || f.properties.NAME_LATN)}</b>`,
               { sticky:true, className:'kraj-tooltip' })
           },
         }).addTo(map)
@@ -1132,14 +1136,11 @@ export default function App() {
             </p>
             <Credits compact />
             <button className="src-more" onClick={openAbout}>Čo priniesol plán obnovy →</button>
-            <button className="src-bug" onClick={()=>setFeedbackOpen(true)}>🐞 Nahlásiť chybu alebo návrh</button>
           </div>
         </aside>
       </div>
 
-      {aboutOpen && <AboutPage onClose={closeAbout} theme={theme} onToggleTheme={toggleTheme}
-        onFeedback={()=>setFeedbackOpen(true)} />}
-      {feedbackOpen && <FeedbackModal onClose={()=>setFeedbackOpen(false)} where={aboutOpen ? 'Úvodná stránka' : 'Mapa'} />}
+      {aboutOpen && <AboutPage onClose={closeAbout} theme={theme} onToggleTheme={toggleTheme} />}
     </div>
   )
 }

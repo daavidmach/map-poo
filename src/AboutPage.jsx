@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import Credits, { REPO_URL, DATASET_URL, ISPO_URL } from './Credits.jsx'
+import Credits, { DATASET_URL, ISPO_URL, OSTROVNIK_URL } from './Credits.jsx'
 
 // ── Stránka „O projekte“ — čo priniesol plán obnovy + odkiaľ sú dáta ─────────
 // Čísla sa načítajú z public/data/summary.json (vyrába scripts/prepare-data.mjs)
@@ -59,7 +59,7 @@ function BigStat({ value, format, label, sub, tone, bar, onClick, split }) {
   )
 }
 
-export default function AboutPage({ onClose, theme, onToggleTheme, onFeedback }) {
+export default function AboutPage({ onClose, theme, onToggleTheme }) {
   const [s, setS] = useState(null)
   const [err, setErr] = useState(false)
 
@@ -181,12 +181,10 @@ export default function AboutPage({ onClose, theme, onToggleTheme, onFeedback })
         <section>
           <h2>Odkiaľ sú dáta</h2>
           <p className="ab-sec-lead">
-            Všetko na tejto stránke vychádza z oficiálnych, verejne dostupných údajov. Nič sme nedopĺňali odhadom.
-            Celý zdrojový kód aj spôsob spracovania dát sú otvorené na{' '}
-            <a href={REPO_URL} target="_blank" rel="noopener">GitHube</a>.
+            Všetko na tejto stránke vychádza z verejne dostupných otvorených dát. Nič sme nedopĺňali odhadom.
           </p>
           <div className="ab-sources">
-            <a className="ab-src" href={DATASET_URL} target="_blank" rel="noopener">
+            <a className="ab-src" href={DATASET_URL} target="_blank" rel="noopener noreferrer">
               <div className="ab-src-icon">📊</div>
               <div>
                 <b>Národný katalóg otvorených dát</b>
@@ -195,22 +193,13 @@ export default function AboutPage({ onClose, theme, onToggleTheme, onFeedback })
                 <span>data.slovensko.sk →</span>
               </div>
             </a>
-            <a className="ab-src" href={ISPO_URL} target="_blank" rel="noopener">
+            <a className="ab-src" href={ISPO_URL} target="_blank" rel="noopener noreferrer">
               <div className="ab-src-icon">🗂️</div>
               <div>
                 <b>ISPO — informačný systém plánu obnovy</b>
                 <p>Cez ISPO sa vyhlasujú výzvy, podávajú a posudzujú žiadosti a uzatvárajú zmluvy.
                   Práve odtiaľ pochádzajú údaje v datasete.</p>
                 <span>ispo.planobnovy.sk →</span>
-              </div>
-            </a>
-            <a className="ab-src" href="https://www.planobnovy.sk/" target="_blank" rel="noopener">
-              <div className="ab-src-icon">🌐</div>
-              <div>
-                <b>planobnovy.sk</b>
-                <p>Oficiálny web plánu obnovy — rozdelenie do 5 oblastí a 19 komponentov,
-                  ktoré používame na triedenie projektov.</p>
-                <span>planobnovy.sk →</span>
               </div>
             </a>
           </div>
@@ -220,6 +209,12 @@ export default function AboutPage({ onClose, theme, onToggleTheme, onFeedback })
         <section>
           <h2>Ako čítať čísla</h2>
           <div className="ab-faq">
+            <details>
+              <summary>Je to oficiálna stránka plánu obnovy?</summary>
+              <p>Nie. Ide o nezávislú vizualizáciu, ktorá čerpá výhradne z otvorených dát zverejnených
+                v Národnom katalógu otvorených dát (data.slovensko.sk). Čísla sa môžu líšiť od oficiálnych
+                súhrnov — rozhodujúce sú vždy oficiálne zdroje a zmluvy v Centrálnom registri zmlúv.</p>
+            </details>
             <details>
               <summary>Prečo je projektov menej ako riadkov v datasete?</summary>
               <p>Jeden projekt má v dátach často viac riadkov — napríklad partnerov alebo viacerých
@@ -247,14 +242,14 @@ export default function AboutPage({ onClose, theme, onToggleTheme, onFeedback })
           </div>
         </section>
 
-        {/* ── Spätná väzba ────────────────────────────────────── */}
+        {/* ── Kto za tým stojí ─────────────────────────────── */}
         <section className="ab-feedback">
-          <div className="ab-feedback-icon">🐞</div>
+          <div className="ab-feedback-icon">👥</div>
           <div className="ab-feedback-txt">
-            <h2>Našli ste chybu alebo máte nápad?</h2>
-            <p>Nesedí suma, chýba projekt, niečo nefunguje na mobile? Napíšte nám — každá pripomienka pomôže.</p>
+            <h2>Kto za mapou stojí?</h2>
+            <p>Tím ISPO — ľudia, ktorí systém plánu obnovy budujú. Viac o nich, o zdieľaní riešení aj kontakt nájdete na Shared State.</p>
           </div>
-          <button className="ab-cta ab-cta-alt" onClick={onFeedback}>Nahlásiť chybu</button>
+          <a className="ab-cta ab-cta-alt" href={OSTROVNIK_URL} target="_blank" rel="noopener noreferrer">Shared State →</a>
         </section>
 
         <footer className="ab-foot">
@@ -262,8 +257,7 @@ export default function AboutPage({ onClose, theme, onToggleTheme, onFeedback })
           <div className="ab-foot-row">
             <p>
               Nezávislá vizualizácia z verejne dostupných otvorených dát. Nejde o oficiálnu stránku
-              Úradu podpredsedu vlády SR pre Plán obnovy a znalostnú ekonomiku ani planobnovy.sk.
-              Ak nájdete chybu, dajte vedieť — radi ju opravíme.
+              Úradu podpredsedu vlády SR pre Plán obnovy a znalostnú ekonomiku.
             </p>
             <button className="ab-cta" onClick={onClose}>🗺️ Otvoriť mapu projektov</button>
           </div>
