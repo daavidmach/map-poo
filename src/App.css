@@ -1292,3 +1292,4 @@ body.theme-light .ab-tone-purple { --tone: #8e3fb0; }
 .ab-stat-link { display: flex; flex-direction: column; justify-content: flex-start; text-align: left; font: inherit; color: inherit; cursor: pointer; transition: border-color .15s, transform .15s; }
 .ab-stat-link:hover { border-color: var(--tone); transform: translateY(-2px); }
 .ab-stat-link .ab-stat-sub { color: var(--tone); font-weight: 700; font-size: 12px; }
+.ab-feedback-ctas { display: flex; flex-wrap: wrap; gap: 10px; }

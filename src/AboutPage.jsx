@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import Credits, { DATASET_URL, ISPO_URL, OSTROVNIK_URL } from './Credits.jsx'
+import Credits, { DATASET_URL, ISPO_URL, OSTROVNIK_URL, PORTFOLIO_URL } from './Credits.jsx'
 
 // ── Stránka „O projekte“ — čo priniesol plán obnovy + odkiaľ sú dáta ─────────
 // Čísla sa načítajú z public/data/summary.json (vyrába scripts/prepare-data.mjs)
@@ -249,7 +249,10 @@ export default function AboutPage({ onClose, theme, onToggleTheme }) {
             <h2>Kto za mapou stojí?</h2>
             <p>Tím ISPO — ľudia, ktorí systém plánu obnovy budujú. Viac o nich, o zdieľaní riešení aj kontakt nájdete na Shared State.</p>
           </div>
-          <a className="ab-cta ab-cta-alt" href={OSTROVNIK_URL} target="_blank" rel="noopener noreferrer">Shared State →</a>
+          <div className="ab-feedback-ctas">
+            <a className="ab-cta ab-cta-alt" href={OSTROVNIK_URL} target="_blank" rel="noopener noreferrer">Shared State →</a>
+            {PORTFOLIO_URL && <a className="ab-cta ab-cta-alt" href={PORTFOLIO_URL} target="_blank" rel="noopener noreferrer">Autor mapy →</a>}
+          </div>
         </section>
 
         <footer className="ab-foot">

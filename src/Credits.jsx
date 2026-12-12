@@ -1,9 +1,11 @@
 // ── „Powered by“ — zdroje dát, tím a zdrojový kód ────────────────────────────
 // Používa sa na konci úvodnej stránky aj dole v paneli mapy.
 
-// Adresa Ostrovníka (prepojenie na tím ISPO). Keď bude nasadený, doplň sem
-// napr. 'https://ostrovnik.pages.dev/#tim-ispo' — dovtedy je „Tím ISPO“ len text.
-export const OSTROVNIK_URL = 'https://shared-state.pages.dev/#tim/ispo'
+// Shared State — stránka o tíme ISPO a zdieľaní riešení.
+export const OSTROVNIK_URL = 'https://shared-state.pages.dev/'
+// Osobné portfólio autora — keď bude hotové, doplň adresu (napr. 'https://davidmach.sk').
+// Kým je prázdne, odkaz sa nikde nezobrazí.
+export const PORTFOLIO_URL = ''
 export const DATASET_URL = 'https://data.slovensko.sk/datasety/ba6af44e-51ca-4590-9774-d4aac63cec82'
 export const ISPO_URL    = 'https://ispo.planobnovy.sk/vyzvy'
 
@@ -29,6 +31,11 @@ export default function Credits({ compact = false }) {
         <Chip href={OSTROVNIK_URL} icon="👥" title="Tím, ktorý stojí za ISPO — Shared State">
           Tím ISPO · Shared State
         </Chip>
+        {PORTFOLIO_URL && (
+          <Chip href={PORTFOLIO_URL} icon="🧭" title="Autor mapy — portfólio">
+            Autor
+          </Chip>
+        )}
       </div>
     </div>
   )
