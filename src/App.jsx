@@ -8,6 +8,7 @@ import './App.css'
 import { DETAIL_CHUNK, g, entityInfo, STAV_GROUPS } from './poo-data.mjs'
 import AboutPage from './AboutPage.jsx'
 import Credits from './Credits.jsx'
+import Search from './Search.jsx'
 
 // ── 5 pilierov POO SR ─────────────────────────────────────────────────────────
 // Názvy a poradie podľa planobnovy.sk
@@ -443,6 +444,24 @@ export default function App() {
   const openAbout  = () => { window.location.hash = 'o-projekte' }
   const closeAbout = () => { window.location.hash = 'mapa' }
   const [filterEntity,    setFilterEntity]    = useState('all')
+  const [searchOpen, setSearchOpen] = useState(false)
+  const [focusReq,   setFocusReq]   = useState(null)   // { i } — projekt na ukázanie po výbere vo vyhľadávaní
+  const markerByIdx = useRef(new Map())
+  useEffect(() => {
+    const onKey = (e) => {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'f') { e.preventDefault(); setSearchOpen(true) }
+      else if (e.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '')) { e.preventDefault(); setSearchOpen(true) }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+  const pickProject = (i) => {
+    // aby bol projekt určite viditeľný: zruš filtre a heatmapu, prejdi na mapu
+    setFilterKraj('all'); setFilterStav('all'); setFilterKat('all'); setFilterPilier('all')
+    setFilterEntity('all'); setFilterPostavenie('all'); setHeatMode(false)
+    if (window.location.hash !== '#mapa') window.location.hash = 'mapa'
+    setFocusReq({ i })
+  }
   const [filterPostavenie,setFilterPostavenie] = useState('all') // 'all' | 'PRIJIMATEL' | 'PARTNER' | 'ZIADATEL'
   const [showKraje,    setShowKraje]    = useState(true)
   const [heatMode,     setHeatMode]     = useState(false)
@@ -633,6 +652,7 @@ export default function App() {
     const mcg = layersRef.current.markers
     if (!mcg) return
     mcg.clearLayers()
+    markerByIdx.current = new Map()
     if (heatMode) return  // v heatmap móde neplníme clustery
     const markers = []
     filtered.forEach((p, idx) => {
@@ -661,9 +681,28 @@ export default function App() {
           .catch(() => e.popup.setContent('<div class="pc" style="padding:14px">❌ Detail sa nepodarilo načítať</div>'))
       })
       markers.push(m)
+      markerByIdx.current.set(p.i, m)
     })
     mcg.addLayers(markers)
   }, [filtered, heatMode])
+
+  // ── Vyhľadávanie: ukáž vybraný projekt na mape ───────────────────────────────
+  useEffect(() => {
+    if (!focusReq || aboutOpen || heatMode) return
+    const m = markerByIdx.current.get(focusReq.i)
+    const mcg = layersRef.current.markers
+    if (!m || !mcg) {
+      // bez filtrov a stále bez markera → projekt nemá polohu na mape
+      if (mcg && filtered.length === data.length) setFocusReq(null)
+      return
+    }
+    const t = setTimeout(() => {
+      leafletRef.current?.invalidateSize()
+      mcg.zoomToShowLayer(m, () => m.openPopup())
+      setFocusReq(null)
+    }, 120)
+    return () => clearTimeout(t)
+  }, [focusReq, filtered, data, heatMode, aboutOpen])
 
   // ── Heatmap vrstva ───────────────────────────────────────────────────────────
   useEffect(() => {
@@ -817,6 +856,9 @@ export default function App() {
         </div>
 
         <div className="hdr-filters">
+          <button className="btn srch-open" onClick={()=>setSearchOpen(true)} title="Hľadať projekty (Ctrl+F)">
+            🔍<span className="lbl"> Hľadať</span> <kbd>Ctrl F</kbd>
+          </button>
           <select className="sel" value={filterKraj} onChange={e=>setFilterKraj(e.target.value)}>
             <option value="all">Všetky kraje</option>
             {krajList.map(k=><option key={k} value={k}>{k.replace(' kraj','')}</option>)}
@@ -1140,6 +1182,7 @@ export default function App() {
         </aside>
       </div>
 
+      <Search open={searchOpen} onClose={()=>setSearchOpen(false)} data={data} grpMeta={grpMeta} onPick={pickProject} />
       {aboutOpen && <AboutPage onClose={closeAbout} theme={theme} onToggleTheme={toggleTheme} />}
     </div>
   )

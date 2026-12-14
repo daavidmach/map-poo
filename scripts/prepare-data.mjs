@@ -10,6 +10,7 @@
 //
 // Spustenie v koreni projektu:
 //   node --max-old-space-size=6144 scripts/prepare-data.mjs public/planobnovy.json
+//   npm run data:search   ← potom prepočítaj vyhľadávací index (public/data/search.json)
 
 import { readFileSync, writeFileSync, mkdirSync, rmSync, statSync, readdirSync, renameSync } from 'node:fs'
 import { join } from 'node:path'
