@@ -1,110 +1,110 @@
 {
- "generated": "2026-11-20",
+ "generated": "2026-12-14",
  "source": "https://data.slovensko.sk/datasety/ba6af44e-51ca-4590-9774-d4aac63cec82",
  "totals": {
-  "pridelene": 6559087415,
-  "zazmluvnene": 6328713830,
-  "zuctovane": 3615624929,
-  "projekty": 47132,
-  "ziadosti": 65907,
-  "obce": 1774,
-  "prijimatelia": 6180
+  "pridelene": 6782359758,
+  "zazmluvnene": 6613904937,
+  "zuctovane": 4055565872,
+  "projekty": 48477,
+  "ziadosti": 66141,
+  "obce": 1778,
+  "prijimatelia": 6119
  },
  "groups": {
   "ukoncene": {
-   "n": 3213,
-   "poo": 616488924,
-   "zuc": 370929476
+   "n": 4557,
+   "poo": 908053589,
+   "zuc": 674206575
   },
   "zrusene": {
-   "n": 252,
-   "poo": 76360085,
-   "zuc": 128464
+   "n": 291,
+   "poo": 404005757,
+   "zuc": 12155462
   },
   "ziadost": {
-   "n": 238,
-   "poo": 92236757,
-   "zuc": 52194476
+   "n": 139,
+   "poo": 30248704,
+   "zuc": 27053068
   },
   "realizacia": {
-   "n": 43919,
-   "poo": 5712224906,
-   "zuc": 3244695453
+   "n": 43920,
+   "poo": 5705851347,
+   "zuc": 3381359297
   },
   "priprava": {
    "n": 14,
-   "poo": 138136828,
-   "zuc": 52312046
+   "poo": 138206118,
+   "zuc": 75670610
   }
  },
  "pillars": {
   "veda": {
-   "n": 5483,
-   "poo": 1250564419,
-   "zuc": 348917864
+   "n": 5689,
+   "poo": 1334312137,
+   "zuc": 422887127
   },
   "vzdelavanie": {
-   "n": 7578,
-   "poo": 1039672750,
-   "zuc": 536249599
+   "n": 7778,
+   "poo": 1079079412,
+   "zuc": 621643074
   },
   "zelena": {
-   "n": 32058,
-   "poo": 2190831950,
-   "zuc": 1850001421
+   "n": 32990,
+   "poo": 2290611998,
+   "zuc": 1913335120
   },
   "zdravie": {
-   "n": 1765,
-   "poo": 1185298089,
-   "zuc": 528139028
+   "n": 1767,
+   "poo": 1218520176,
+   "zuc": 675719408
   },
   "sprava": {
-   "n": 245,
-   "poo": 661870364,
-   "zuc": 351911087
+   "n": 249,
+   "poo": 690645990,
+   "zuc": 421575213
   },
   "ine": {
-   "n": 3,
-   "poo": 476260,
+   "n": 4,
+   "poo": 735224,
    "zuc": 405930
   }
  },
  "kraje": {
   "Žilinský kraj": {
-   "n": 5973,
-   "poo": 174518841
+   "n": 6227,
+   "poo": 188857879
   },
   "Neznámy": {
-   "n": 4709,
-   "poo": 1208214187
+   "n": 4844,
+   "poo": 1217521763
   },
   "Bratislavský kraj": {
-   "n": 5092,
-   "poo": 3313972083
+   "n": 5418,
+   "poo": 3501613673
   },
   "Trnavský kraj": {
-   "n": 3072,
-   "poo": 171289806
+   "n": 3167,
+   "poo": 180934524
   },
   "Banskobystrický kraj": {
-   "n": 7050,
-   "poo": 421908304
+   "n": 7225,
+   "poo": 436528318
   },
   "Prešovský kraj": {
-   "n": 7685,
-   "poo": 381378681
+   "n": 7785,
+   "poo": 391454276
   },
   "Nitriansky kraj": {
-   "n": 4303,
-   "poo": 239745934
+   "n": 4384,
+   "poo": 253205615
   },
   "Košický kraj": {
-   "n": 5467,
-   "poo": 266791986
+   "n": 5521,
+   "poo": 279186499
   },
   "Trenčiansky kraj": {
-   "n": 3781,
-   "poo": 150894009
+   "n": 3906,
+   "poo": 164602391
   }
  },
  "impact": [
@@ -113,21 +113,21 @@
    "icon": "🏡",
    "l": "rodinných domov dostalo podporu na obnovu",
    "n": 31418,
-   "poo": 465268268
+   "poo": 465255577
   },
   {
    "id": "stipendia",
    "icon": "🎓",
    "l": "štipendií pre študentov a výskumníkov",
-   "n": 3295,
-   "poo": 71211942
+   "n": 3296,
+   "poo": 83748878
   },
   {
    "id": "skolky",
    "icon": "🧸",
    "l": "projektov na nové miesta v materských školách",
    "n": 226,
-   "poo": 136053352
+   "poo": 137610284
   },
   {
    "id": "nemocnice",
@@ -141,28 +141,28 @@
    "icon": "🩺",
    "l": "nových ambulancií všeobecných lekárov",
    "n": 101,
-   "poo": 6591872
+   "poo": 6581872
   },
   {
    "id": "komunita",
    "icon": "🤝",
    "l": "projektov komunitnej starostlivosti",
-   "n": 145,
-   "poo": 211361208
+   "n": 146,
+   "poo": 216518560
   },
   {
    "id": "pamiatky",
    "icon": "🏛️",
    "l": "historických a pamiatkových budov v obnove",
    "n": 164,
-   "poo": 115725274
+   "poo": 115760374
   },
   {
    "id": "energia",
    "icon": "⚡",
    "l": "verejných budov so znížením spotreby energie",
    "n": 106,
-   "poo": 23881320
+   "poo": 23906133
   },
   {
    "id": "debarier",
@@ -175,15 +175,15 @@
    "id": "cyklo",
    "icon": "🚲",
    "l": "projektov cyklistickej infraštruktúry",
-   "n": 25,
-   "poo": 25862492
+   "n": 95,
+   "poo": 73750014
   },
   {
    "id": "inovacie",
    "icon": "💡",
    "l": "inovačných projektov firiem a vedcov",
    "n": 1374,
-   "poo": 73212338
+   "poo": 75703793
   },
   {
    "id": "dusevne",
