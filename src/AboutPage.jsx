@@ -113,15 +113,15 @@ export default function AboutPage({ onClose, theme, onToggleTheme }) {
           {/* ── Veľké čísla ──────────────────────────────────── */}
           <section className="ab-stats">
             <BigStat value={t.zazmluvnene} format={eur} tone="green"
-              label="zazmluvnených — zmluvy prijímateľov zverejnené v CRZ"
+              label="zazmluvnených — zmluvy prijímateľov z výziev a priamych vyzvaní"
               bar={(t.zazmluvnene / ALOKACIA) * 100}
-              sub={`${((t.zazmluvnene / ALOKACIA) * 100).toFixed(0)} % z alokácie plánu obnovy pre SR (${eur(ALOKACIA)})${t.evidencne?.zazmluvnene ? ` · ďalších ${eur(t.evidencne.zazmluvnene)} sú evidenčné výdavky rezortov bez zmluvy v CRZ` : ''}`} />
+              sub={`${((t.zazmluvnene / ALOKACIA) * 100).toFixed(0)} % z alokácie plánu obnovy pre SR (${eur(ALOKACIA)})${t.evidencne?.zazmluvnene ? ` · ďalších ${eur(t.evidencne.zazmluvnene)} sú evidenčné výdavky rezortov` : ''}`} />
             <BigStat value={t.poskytnute ?? 0} format={eur} tone="blue"
               label="už poskytnutých prijímateľom ako zálohy a refundácie"
               bar={t.poskytnute ? (t.zuctovane / t.poskytnute) * 100 : 0}
               sub={t.poskytnute ? `z toho ${eur(t.zuctovane)} (${((t.zuctovane / t.poskytnute) * 100).toFixed(0)} %) už prijímatelia vyúčtovali` : ''} />
             <BigStat value={t.projekty} format={num} tone="orange"
-              label="projektov so zmluvou v CRZ"
+              label="projektov so zmluvou"
               split={[
                 { k:'run',  n: t.run ?? s.groups?.realizacia?.n ?? 0, l:'práve beží' },
                 { k:'done', n: t.done ?? s.groups?.ukoncene?.n ?? 0,   l:'už dokončené' },
@@ -223,10 +223,10 @@ export default function AboutPage({ onClose, theme, onToggleTheme }) {
             </details>
             <details>
               <summary>Čo znamená „zazmluvnené“, „poskytnuté“ a „zúčtované“?</summary>
-              <p><b>Zazmluvnené</b> je súčet zmlúv prijímateľov, ktoré sú zverejnené v Centrálnom registri zmlúv,
-                pri projektoch v realizácii alebo už ukončených. Partnerov nepočítame zvlášť, sú súčasťou
+              <p><b>Zazmluvnené</b> je súčet zmlúv prijímateľov z výziev a priamych vyzvaní — obcí, firiem,
+                organizácií aj fyzických osôb — pri projektoch v realizácii alebo už ukončených. Partnerov nepočítame zvlášť, sú súčasťou
                 prijímateľa. Zrušené, neschválené a späťvzaté projekty nezapočítavame.</p>
-              <p>Záznamy bez zmluvy v CRZ sú <b>evidenčné výdavky</b> — napríklad výdavky rezortov, reformy
+              <p><b>Evidenčné výdavky</b> (projekty s kódom E) sú napríklad výdavky rezortov, reformy
                 či paušálne výdavky. Uvádzame ich zvlášť a do zazmluvnenej sumy, krajov ani oblastí ich nezapočítavame.</p>
               <p><b>Poskytnuté</b> sú peniaze, ktoré prijímatelia už dostali ako zálohy a refundácie — sú v obehu.
                 <b> Zúčtovaná</b> je tá časť z nich, ktorú prijímatelia už vyúčtovali.</p>

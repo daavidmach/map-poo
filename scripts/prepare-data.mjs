@@ -44,9 +44,9 @@ const D = { kraj:makeDict(), okres:makeDict(), obec:makeDict(), stav:makeDict(),
             kod:makeDict(), ent:makeDict(), pos:makeDict(), grp:makeDict() }
 const entList = [null]
 const num = v => { const n = parseFloat(v); return n ? Math.round(n * 100) / 100 : 0 }
-// Zazmluvnené = žiadosti prijímateľov so zmluvou v CRZ (vyplnený „link crz“).
-// Bez odkazu na CRZ ide o evidenčné výdavky (rezorty, reformy, paušálne výdavky) — počítajú sa zvlášť.
-const hasVal = v => v != null && String(v).trim() !== '' && v !== 'N' && v !== 'null'
+// Typ žiadosti podľa kódu (napr. 11I02-21-P21-00001): V = výzva, P = priame vyzvanie, M, F …, E = evidenčný.
+// Evidenčné (E) sú výdavky rezortov, reformy a paušálne výdavky — počítajú sa zvlášť, nie ako zazmluvnené.
+const typKodu = kod => (String(kod || '').match(/-\s*([A-Z])\s*\d{2}\s*-/) || [])[1] || ''
 
 // Iba polia potrebné pre body, detaily a súhrn — pod kanonickým kľúčom
 const SLIM = [
@@ -77,7 +77,7 @@ arr.forEach((rawP, i) => {
     poo: num(g(full, ...F.poo)), zuc: num(g(full, ...F.zuc)), pozad: num(g(full, ...F.pozad)),
     // zazmluvnené: iba prijímateľ (partner je súčasťou prijímateľa a sumu nevykazuje)
     zaz: pos === 'PRIJIMATEL' ? num(g(full, ...F.zaz)) : 0,
-    crz: pos === 'PRIJIMATEL' && hasVal(g(full, 'link crz', 'link_crz')),
+    crz: typKodu(g(full, 'kód žiadosti', 'kód projektu', 'kod projektu', 'kod ziadosti')) !== 'E',  // true = zazmluvnené
     kz: g(full, 'kód žiadosti', 'kód projektu', 'kod projektu', 'kod ziadosti') || `__row${i}`,
   }
   recs[i] = r
@@ -96,7 +96,7 @@ for (const [kz, idxs] of apps) {
     (recs[b].zaz || recs[b].poo) > (recs[a].zaz || recs[a].poo) || ((recs[b].zaz || recs[b].poo) === (recs[a].zaz || recs[a].poo) && rank(b) < rank(a)) ? b : a)
   const mx = f => Math.max(...idxs.map(i => recs[i][f]))
   const sumPoo = idxs.reduce((s, i) => s + recs[i].poo, 0)
-  const keep = { poo: mx('poo'), zuc: mx('zuc'), pozad: mx('pozad'), zaz: mx('zaz'), crz: idxs.some(i => recs[i].crz) }
+  const keep = { poo: mx('poo'), zuc: mx('zuc'), pozad: mx('pozad'), zaz: mx('zaz'), crz: idxs.every(i => recs[i].crz) }
   if (sumPoo > keep.poo) { dupRows++; dupMoney += sumPoo - keep.poo }
   for (const i of idxs) {
     const r = recs[i]
@@ -160,15 +160,15 @@ recs.forEach((r, i) => {
   const B = S.byGrp[grp] || (S.byGrp[grp] = { n:0, poo:0, posk:0, zuc:0 })
   if (money) { B.n++; B.poo += r.zaz; B.posk += r.poo; B.zuc += r.zuc }
   if (r.zaz > 0 && r.crz && grp !== 'zrusene') S.pridelene += r.zaz
-  // evidenčné výdavky bez zmluvy v CRZ — len súčet, do máp a oblastí ich nedávame
+  // evidenčné výdavky (kód E) — len súčet, do máp a oblastí ich nedávame
   if (money && CONTRACTED.has(grp) && !r.crz) { S.ev.n++; S.ev.zaz += r.zaz; S.ev.posk += r.poo; S.ev.zuc += r.zuc }
-  // obce a prijímatelia: každý podporený projekt (so zmluvou v CRZ aj bez nej, napr. podpory domácnostiam)
+  // obce a prijímatelia: každý podporený projekt
   if (money && CONTRACTED.has(grp)) {
     if (obec) S.obce.add(obec)
     const ico = g(p, 'prijímateľ ičo', 'žiadateľ ičo') || g(p, ...F.meno)
     if (ico) S.prijimatelia.add(ico)
   }
-  // ďalej len zazmluvnené projekty so zmluvou v CRZ (v realizácii + ukončené)
+  // ďalej len zazmluvnené projekty — výzvy a priame vyzvania (v realizácii + ukončené)
   if (money && CONTRACTED.has(grp) && r.crz) {
     S.zazmluvnene += r.zaz; S.poskytnute += r.poo; S.zuctovane += r.zuc; S.projekty++
     if (grp === 'ukoncene') S.done++; else S.run++
@@ -224,7 +224,7 @@ const dSizes = dFiles.map(f => statSync(join(outDir, 'd', f)).size)
 console.log(`points.json: ${mb(pts)} (${rows.length} riadkov, ${apps.size} žiadostí)`)
 console.log(`detaily: ${dFiles.length} súborov, spolu ${mb(dSizes.reduce((a, b) => a + b, 0))}, najväčší ${mb(Math.max(...dSizes))}`)
 console.log(`duplicity: ${dupRows} žiadostí malo sumu viackrát → odstránených ${eur(dupMoney)}`)
-console.log(`so zmluvou v CRZ: zazmluvnené ${eur(S.zazmluvnene)} · poskytnuté ${eur(S.poskytnute)} · zúčtované ${eur(S.zuctovane)} · ${S.projekty} projektov\nevidenčné (bez CRZ): ${eur(S.ev.zaz)} · poskytnuté ${eur(S.ev.posk)} · zúčtované ${eur(S.ev.zuc)} · ${S.ev.n} záznamov`)
+console.log(`zazmluvnené (výzvy a priame vyzvania): zazmluvnené ${eur(S.zazmluvnene)} · poskytnuté ${eur(S.poskytnute)} · zúčtované ${eur(S.zuctovane)} · ${S.projekty} projektov\nevidenčné (kód E): ${eur(S.ev.zaz)} · poskytnuté ${eur(S.ev.posk)} · zúčtované ${eur(S.ev.zuc)} · ${S.ev.n} záznamov`)
 if (pts > 25 * 1024 * 1024 || Math.max(...dSizes) > 25 * 1024 * 1024)
   console.warn('POZOR: niektorý súbor je nad 25 MB limit Cloudflare!')
 console.timeEnd('hotovo za')

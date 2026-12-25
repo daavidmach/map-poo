@@ -275,7 +275,7 @@ function makePopup(raw, meta, color) {
 
   const poo        = parseFloat(g(p,'poskytnuté poo €','poskytnuté poo','poo_suma')) || 0
   const zaz        = postavenie === 'PRIJIMATEL' ? (parseFloat(g(p,'zazmluvnená suma zdroj poo')) || 0) : 0
-  const evidVydavok = zaz > 0 && !g(raw,'link crz','link_crz')
+  const evidVydavok = zaz > 0 && /-\s*E\s*\d{2}\s*-/.test(g(raw,'kód žiadosti','kód projektu','kod projektu','kod ziadosti'))
   const pooZuc     = parseFloat(g(p,'zúčtované poo €','zuctovane poo','zuctovane_poo')) || 0
   const celk       = parseFloat(g(p,'celková suma projektu','celkova suma projektu','celkova_suma')) || 0
   const pozad      = parseFloat(g(p,'požadovaná suma','požadovaná suma bez dph','pozadovana suma')) || 0
@@ -324,7 +324,7 @@ function makePopup(raw, meta, color) {
         ${datumPred ? `<div class="pc-row"><span>Podaná</span><b>${datumPred}</b></div>` : ''}
         ${posudenie ? `<div class="pc-row pc-posudenie"><span>Posúdenie</span><b class="${posudenie==='SPLNENE_PODMIENKY'?'pc-ok':'pc-nok'}">${posudenie==='SPLNENE_PODMIENKY'?'✓ Splnené podmienky':posudenie}</b></div>` : ''}
         ${evidencna && evidencna==='N' ? '' : evidencna ? `<div class="pc-row"><span>Evidenčná výzva</span><b>${evidencna}</b></div>` : ''}
-        ${zaz  > 0 ? `<div class="pc-row pc-money"><span>${evidVydavok ? 'Evidenčný výdavok <small>(bez zmluvy v CRZ)</small>' : 'Zazmluvnené POO'}</span><b>${fmt(zaz)}</b></div>` : ''}
+        ${zaz  > 0 ? `<div class="pc-row pc-money"><span>${evidVydavok ? 'Evidenčný výdavok <small>(výdavok rezortu, nie zmluva)</small>' : 'Zazmluvnené POO'}</span><b>${fmt(zaz)}</b></div>` : ''}
         ${poo  > 0 ? `<div class="pc-row pc-money"><span>Poskytnuté POO <small>(zálohy a refundácie)</small></span><b>${fmt(poo)}</b></div>` : ''}
         ${pooZuc>0 ? `<div class="pc-row"><span>Zúčtované POO</span><b>${fmt(pooZuc)}</b></div>` : ''}
         ${pozad > 0 ? `<div class="pc-row"><span>Požadovaná suma</span><b>${fmt(pozad)}${pozadDph?` <small>(DPH: ${fmt(pozadDph)})</small>`:''}</b></div>` : ''}
@@ -505,12 +505,12 @@ export default function App() {
           app:   r[10] ?? i,
           grp:   dict.grp?.[r[11]] || 'ziadost',
           zaz:   r[12] || 0,                       // zazmluvnená suma (iba prijímateľ)
-          crz:   r[13] === 1,                      // má zmluvu v CRZ → zazmluvnené; inak evidenčný výdavok
+          crz:   r[13] === 1,                      // 1 = zazmluvnené (výzva, priame vyzvanie…), 0 = evidenčný výdavok (kód E)
         })).map(p => {
           const c = CONTRACTED.has(p.grp)
           return {
             ...p,
-            zm: c && p.crz ? p.zaz : 0,   // zazmluvnené (zmluva v CRZ)
+            zm: c && p.crz ? p.zaz : 0,   // zazmluvnené
             zp: c && p.crz ? p.poo : 0,   // poskytnuté (zálohy a refundácie)
             zz: c && p.crz ? p.zuc : 0,   // zúčtované
             ze: c && !p.crz ? p.zaz : 0,  // evidenčné výdavky (rezorty, reformy, paušálne výdavky)
@@ -1006,13 +1006,13 @@ export default function App() {
                   </div>
                 )}
                 {totalEvidencne > 0 && (
-                  <div className="fin-evid" title="Záznamy bez zmluvy v CRZ — výdavky rezortov, reformy, paušálne výdavky">
-                    <span>Evidenčné výdavky rezortov <small>(bez zmluvy v CRZ, mimo zazmluvnených)</small></span>
+                  <div className="fin-evid" title="Evidenčné projekty (kód E) — výdavky rezortov, reformy, paušálne výdavky">
+                    <span>Evidenčné výdavky rezortov <small>(reformy, paušálne výdavky — mimo zazmluvnených)</small></span>
                     <b>{fmt(totalEvidencne)}</b>
                   </div>
                 )}
                 <div className="fin-note">
-                  Zazmluvnené = zmluvy prijímateľov zverejnené v CRZ. Poskytnuté = peniaze, ktoré prijímatelia už dostali ako zálohy a refundácie; zúčtovaná je tá časť, ktorú už vyúčtovali.
+                  Zazmluvnené = zmluvy prijímateľov z výziev a priamych vyzvaní. Poskytnuté = peniaze, ktoré prijímatelia už dostali ako zálohy a refundácie; zúčtovaná je tá časť, ktorú už vyúčtovali.
                 </div>
               </>) : (
                 <p className="fin-empty-msg">Pre tento výber nie sú v datasete finančné údaje (napr. partneri projektov sumu nevykazujú).</p>

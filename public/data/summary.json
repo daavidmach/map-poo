@@ -3,19 +3,19 @@
  "source": "https://data.slovensko.sk/datasety/ba6af44e-51ca-4590-9774-d4aac63cec82",
  "totals": {
   "alokacia": 6400000000,
-  "pridelene": 5498837716,
-  "zazmluvnene": 5473721883,
-  "poskytnute": 4184380167,
-  "zuctovane": 2952207198,
+  "pridelene": 5167029308,
+  "zazmluvnene": 5116105193,
+  "poskytnute": 4285878689,
+  "zuctovane": 2957476756,
   "evidencne": {
-   "n": 10486,
-   "zazmluvnene": 2880857206,
-   "poskytnute": 1534207519,
-   "zuctovane": 1107729123
+   "n": 293,
+   "zazmluvnene": 3238473895,
+   "poskytnute": 1432708998,
+   "zuctovane": 1102459565
   },
-  "projekty": 38383,
-  "run": 33636,
-  "done": 4747,
+  "projekty": 48576,
+  "run": 43830,
+  "done": 4746,
   "ziadosti": 66141,
   "obce": 1779,
   "prijimatelia": 6286
@@ -54,72 +54,72 @@
  },
  "pillars": {
   "veda": {
-   "n": 2772,
-   "poo": 963465905,
-   "zuc": 320963162
+   "n": 5822,
+   "poo": 549078877,
+   "zuc": 319746894
   },
   "vzdelavanie": {
-   "n": 600,
-   "poo": 530489426,
-   "zuc": 328198042
+   "n": 7702,
+   "poo": 531732842,
+   "zuc": 325419382
   },
   "zelena": {
-   "n": 33059,
-   "poo": 2052365861,
-   "zuc": 1421575493
+   "n": 33058,
+   "poo": 2037041384,
+   "zuc": 1417465969
   },
   "zdravie": {
-   "n": 1746,
-   "poo": 1389348591,
-   "zuc": 638048672
+   "n": 1787,
+   "poo": 1455051244,
+   "zuc": 653587994
   },
   "sprava": {
-   "n": 203,
-   "poo": 537367931,
-   "zuc": 243015899
+   "n": 204,
+   "poo": 542705641,
+   "zuc": 240850588
   },
   "ine": {
    "n": 3,
-   "poo": 684170,
+   "poo": 495205,
    "zuc": 405930
   }
  },
  "kraje": {
   "Žilinský kraj": {
-   "n": 5472,
-   "poo": 190233991
+   "n": 6266,
+   "poo": 203822530
   },
   "Neznámy": {
-   "n": 916,
-   "poo": 817115801
+   "n": 4864,
+   "poo": 858263121
   },
   "Bratislavský kraj": {
-   "n": 4356,
-   "poo": 2413347260
+   "n": 5318,
+   "poo": 1948622321
   },
   "Trnavský kraj": {
-   "n": 2687,
-   "poo": 230000045
+   "n": 3194,
+   "poo": 237019027
   },
   "Banskobystrický kraj": {
-   "n": 6470,
-   "poo": 675691953
+   "n": 7242,
+   "poo": 683857179
   },
   "Prešovský kraj": {
-   "n": 6699,
-   "poo": 409451036
+   "n": 7819,
+   "poo": 414941762
   },
   "Nitriansky kraj": {
-   "n": 3801,
-   "poo": 271232486
+   "n": 4409,
+   "poo": 277228247
   },
   "Košický kraj": {
-   "n": 4605,
-   "poo": 292742709
+   "n": 5541,
+   "poo": 306922563
   },
   "Trenčiansky kraj": {
-   "n": 3377,
-   "poo": 173906604
+   "n": 3923,
+   "poo": 185428444
   }
  },
  "impact": [
@@ -127,22 +127,22 @@
    "id": "domy",
    "icon": "🏡",
    "l": "rodinných domov dostalo podporu na obnovu",
-   "n": 31446,
-   "poo": 540694349
+   "n": 31449,
+   "poo": 540751349
   },
   {
    "id": "stipendia",
    "icon": "🎓",
    "l": "štipendií pre študentov a výskumníkov",
-   "n": 469,
-   "poo": 68414321
+   "n": 3296,
+   "poo": 93959321
   },
   {
    "id": "skolky",
    "icon": "🧸",
    "l": "projektov na nové miesta v materských školách",
-   "n": 225,
-   "poo": 139815071
+   "n": 226,
+   "poo": 140148719
   },
   {
    "id": "nemocnice",
@@ -155,15 +155,15 @@
    "id": "ambulancie",
    "icon": "🩺",
    "l": "nových ambulancií všeobecných lekárov",
-   "n": 82,
-   "poo": 5342496
+   "n": 107,
+   "poo": 7062496
   },
   {
    "id": "komunita",
    "icon": "🤝",
    "l": "projektov komunitnej starostlivosti",
-   "n": 146,
-   "poo": 218117041
+   "n": 150,
+   "poo": 224560654
   },
   {
    "id": "pamiatky",
@@ -176,8 +176,8 @@
    "id": "energia",
    "icon": "⚡",
    "l": "verejných budov so znížením spotreby energie",
-   "n": 106,
-   "poo": 24035151
+   "n": 107,
+   "poo": 24293891
   },
   {
    "id": "debarier",
@@ -197,15 +197,15 @@
    "id": "inovacie",
    "icon": "💡",
    "l": "inovačných projektov firiem a vedcov",
-   "n": 1459,
-   "poo": 72820880
+   "n": 1480,
+   "poo": 83443378
   },
   {
    "id": "dusevne",
    "icon": "🧠",
    "l": "odborníkov vzdelaných v duševnom zdraví",
-   "n": 1133,
-   "poo": 1138294
+   "n": 1135,
+   "poo": 1405929
   }
  ]
 }
