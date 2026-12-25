@@ -113,13 +113,12 @@ export default function AboutPage({ onClose, theme, onToggleTheme }) {
           {/* ── Veľké čísla ──────────────────────────────────── */}
           <section className="ab-stats">
             <BigStat value={t.zazmluvnene} format={eur} tone="green"
-              label="pridelených na konkrétne projekty"
-              bar={(t.zazmluvnene / ALOKACIA) * 100}
-              sub={`${((t.zazmluvnene / ALOKACIA) * 100).toFixed(0)} % z celkovej sumy plánu obnovy (6,4 mld €)`} />
-            <BigStat value={t.zuctovane} format={eur} tone="blue"
-              label="už vyplatených a zúčtovaných"
-              bar={(t.zuctovane / t.zazmluvnene) * 100}
-              sub={`${((t.zuctovane / t.zazmluvnene) * 100).toFixed(0)} % z pridelených — zvyšok sa ešte čerpá`} />
+              label="zazmluvnených v projektoch prijímateľov"
+              sub={`Alokácia plánu obnovy pre SR je ${eur(ALOKACIA)}.`} />
+            <BigStat value={t.poskytnute ?? 0} format={eur} tone="blue"
+              label="už poskytnutých prijímateľom ako zálohy a refundácie"
+              bar={t.poskytnute ? (t.zuctovane / t.poskytnute) * 100 : 0}
+              sub={t.poskytnute ? `z toho ${eur(t.zuctovane)} (${((t.zuctovane / t.poskytnute) * 100).toFixed(0)} %) už prijímatelia vyúčtovali` : ''} />
             <BigStat value={t.projekty} format={num} tone="orange"
               label="projektov dostalo peniaze"
               split={[
@@ -222,10 +221,14 @@ export default function AboutPage({ onClose, theme, onToggleTheme }) {
                 aby sa peniaze nezapočítali dvakrát.</p>
             </details>
             <details>
-              <summary>Čo znamená „zazmluvnené“?</summary>
-              <p>Súčet prostriedkov z plánu obnovy pri projektoch, ktoré sú v realizácii alebo už ukončené
-                (vrátane národných projektov ministerstiev). Zrušené, neschválené a späťvzaté projekty
-                nezapočítavame. Pre porovnanie: celková alokácia plánu obnovy pre Slovensko je 6,4 mld €.</p>
+              <summary>Čo znamená „zazmluvnené“, „poskytnuté“ a „zúčtované“?</summary>
+              <p><b>Zazmluvnené</b> je súčet zmlúv prijímateľov pri projektoch, ktoré sú v realizácii alebo už
+                ukončené (vrátane národných projektov ministerstiev). Partnerov nepočítame zvlášť, sú súčasťou
+                prijímateľa. Zrušené, neschválené a späťvzaté projekty nezapočítavame.</p>
+              <p><b>Poskytnuté</b> sú peniaze, ktoré prijímatelia už dostali ako zálohy a refundácie — sú v obehu.
+                <b> Zúčtovaná</b> je tá časť z nich, ktorú prijímatelia už vyúčtovali.</p>
+              <p>Celková alokácia plánu obnovy pre Slovensko je 6,4 mld €. Je to pevná suma, ktorú
+                s ostatnými číslami nesčítavame.</p>
             </details>
             <details>
               <summary>Prečo je toľko peňazí v Bratislave?</summary>

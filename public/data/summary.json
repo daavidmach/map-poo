@@ -1,110 +1,119 @@
 {
- "generated": "2026-12-14",
+ "generated": "2026-12-25",
  "source": "https://data.slovensko.sk/datasety/ba6af44e-51ca-4590-9774-d4aac63cec82",
  "totals": {
-  "pridelene": 6782359758,
-  "zazmluvnene": 6613904937,
-  "zuctovane": 4055565872,
-  "projekty": 48477,
+  "alokacia": 6400000000,
+  "pridelene": 8466168259,
+  "zazmluvnene": 8354579089,
+  "poskytnute": 5718587687,
+  "zuctovane": 4059936321,
+  "evidencne": 3281659883,
+  "evidencneZapocitane": true,
+  "projekty": 48869,
   "ziadosti": 66141,
-  "obce": 1778,
-  "prijimatelia": 6119
+  "obce": 1779,
+  "prijimatelia": 6286
  },
  "groups": {
   "ukoncene": {
-   "n": 4557,
-   "poo": 908053589,
-   "zuc": 674206575
+   "n": 4756,
+   "poo": 1042486439,
+   "posk": 902137876,
+   "zuc": 674437500
   },
   "zrusene": {
-   "n": 291,
-   "poo": 404005757,
+   "n": 320,
+   "poo": 506506633,
+   "posk": 20563981,
    "zuc": 12155462
   },
   "ziadost": {
    "n": 139,
-   "poo": 30248704,
+   "poo": 0,
+   "posk": 30248704,
    "zuc": 27053068
   },
   "realizacia": {
-   "n": 43920,
-   "poo": 5705851347,
-   "zuc": 3381359297
+   "n": 44113,
+   "poo": 7312092650,
+   "posk": 4816449810,
+   "zuc": 3385498821
   },
   "priprava": {
-   "n": 14,
-   "poo": 138206118,
+   "n": 15,
+   "poo": 111589170,
+   "posk": 112231118,
    "zuc": 75670610
   }
  },
  "pillars": {
   "veda": {
-   "n": 5689,
-   "poo": 1334312137,
+   "n": 5905,
+   "poo": 1089866942,
    "zuc": 422887127
   },
   "vzdelavanie": {
    "n": 7778,
-   "poo": 1079079412,
+   "poo": 1021515530,
    "zuc": 621643074
   },
   "zelena": {
-   "n": 32990,
-   "poo": 2290611998,
-   "zuc": 1913335120
+   "n": 33110,
+   "poo": 2644946139,
+   "zuc": 1913505150
   },
   "zdravie": {
-   "n": 1767,
-   "poo": 1218520176,
-   "zuc": 675719408
+   "n": 1812,
+   "poo": 2673991324,
+   "zuc": 679919827
   },
   "sprava": {
-   "n": 249,
-   "poo": 690645990,
+   "n": 260,
+   "poo": 923504985,
    "zuc": 421575213
   },
   "ine": {
    "n": 4,
-   "poo": 735224,
+   "poo": 754170,
    "zuc": 405930
   }
  },
  "kraje": {
   "Žilinský kraj": {
-   "n": 6227,
-   "poo": 188857879
+   "n": 6271,
+   "poo": 207343810
   },
   "Neznámy": {
-   "n": 4844,
-   "poo": 1217521763
+   "n": 4882,
+   "poo": 1356377533
   },
   "Bratislavský kraj": {
-   "n": 5418,
-   "poo": 3501613673
+   "n": 5570,
+   "poo": 4673327779
   },
   "Trnavský kraj": {
-   "n": 3167,
-   "poo": 180934524
+   "n": 3196,
+   "poo": 237019027
   },
   "Banskobystrický kraj": {
-   "n": 7225,
-   "poo": 436528318
+   "n": 7248,
+   "poo": 687707355
   },
   "Prešovský kraj": {
-   "n": 7785,
-   "poo": 391454276
+   "n": 7824,
+   "poo": 422965367
   },
   "Nitriansky kraj": {
-   "n": 4384,
-   "poo": 253205615
+   "n": 4412,
+   "poo": 277228247
   },
   "Košický kraj": {
-   "n": 5521,
-   "poo": 279186499
+   "n": 5542,
+   "poo": 307181527
   },
   "Trenčiansky kraj": {
-   "n": 3906,
-   "poo": 164602391
+   "n": 3924,
+   "poo": 185428444
   }
  },
  "impact": [
@@ -112,85 +121,85 @@
    "id": "domy",
    "icon": "🏡",
    "l": "rodinných domov dostalo podporu na obnovu",
-   "n": 31418,
-   "poo": 465255577
+   "n": 31449,
+   "poo": 540751349
   },
   {
    "id": "stipendia",
    "icon": "🎓",
    "l": "štipendií pre študentov a výskumníkov",
    "n": 3296,
-   "poo": 83748878
+   "poo": 93959321
   },
   {
    "id": "skolky",
    "icon": "🧸",
    "l": "projektov na nové miesta v materských školách",
    "n": 226,
-   "poo": 137610284
+   "poo": 140148719
   },
   {
    "id": "nemocnice",
    "icon": "🏥",
    "l": "projektov pre modernejšie nemocnice",
-   "n": 104,
-   "poo": 283476874
+   "n": 105,
+   "poo": 299261501
   },
   {
    "id": "ambulancie",
    "icon": "🩺",
    "l": "nových ambulancií všeobecných lekárov",
-   "n": 101,
-   "poo": 6581872
+   "n": 107,
+   "poo": 7062496
   },
   {
    "id": "komunita",
    "icon": "🤝",
    "l": "projektov komunitnej starostlivosti",
-   "n": 146,
-   "poo": 216518560
+   "n": 150,
+   "poo": 224560654
   },
   {
    "id": "pamiatky",
    "icon": "🏛️",
    "l": "historických a pamiatkových budov v obnove",
-   "n": 164,
-   "poo": 115760374
+   "n": 168,
+   "poo": 134455477
   },
   {
    "id": "energia",
    "icon": "⚡",
    "l": "verejných budov so znížením spotreby energie",
-   "n": 106,
-   "poo": 23906133
+   "n": 107,
+   "poo": 24293891
   },
   {
    "id": "debarier",
    "icon": "♿",
    "l": "stredných škôl bez bariér",
    "n": 145,
-   "poo": 18136672
+   "poo": 18858928
   },
   {
    "id": "cyklo",
    "icon": "🚲",
    "l": "projektov cyklistickej infraštruktúry",
    "n": 95,
-   "poo": 73750014
+   "poo": 97157251
   },
   {
    "id": "inovacie",
    "icon": "💡",
    "l": "inovačných projektov firiem a vedcov",
-   "n": 1374,
-   "poo": 75703793
+   "n": 1480,
+   "poo": 83443378
   },
   {
    "id": "dusevne",
    "icon": "🧠",
    "l": "odborníkov vzdelaných v duševnom zdraví",
-   "n": 1115,
-   "poo": 1331467
+   "n": 1135,
+   "poo": 1405929
   }
  ]
 }

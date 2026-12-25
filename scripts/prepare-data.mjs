@@ -44,6 +44,9 @@ const D = { kraj:makeDict(), okres:makeDict(), obec:makeDict(), stav:makeDict(),
             kod:makeDict(), ent:makeDict(), pos:makeDict(), grp:makeDict() }
 const entList = [null]
 const num = v => { const n = parseFloat(v); return n ? Math.round(n * 100) / 100 : 0 }
+// Zastrešujúce projekty evidenčných výziev (projekt evidenčnej výzvy = A) — započítať do zazmluvnenej sumy?
+// Ich peniaze môžu byť zároveň v čiastkových projektoch, preto sa dajú vypnúť.
+const INCLUDE_EVID = process.env.POO_INCLUDE_EVID !== '0'
 
 // Iba polia potrebné pre body, detaily a súhrn — pod kanonickým kľúčom
 const SLIM = [
@@ -71,7 +74,10 @@ arr.forEach((rawP, i) => {
   const pos = normStav(g(full, ...F.pos))
   const r = {
     p, pos,
-    poo: num(g(p, ...F.poo)), zuc: num(g(p, ...F.zuc)), pozad: num(g(p, ...F.pozad)),
+    poo: num(g(full, ...F.poo)), zuc: num(g(full, ...F.zuc)), pozad: num(g(full, ...F.pozad)),
+    // zazmluvnené: iba prijímateľ (partner je súčasťou prijímateľa a sumu nevykazuje)
+    zaz: pos === 'PRIJIMATEL' && (INCLUDE_EVID || g(full, ...F.evid) !== 'A') ? num(g(full, ...F.zaz)) : 0,
+    evid: g(full, ...F.evid) === 'A',
     kz: g(full, 'kód žiadosti', 'kód projektu', 'kod projektu', 'kod ziadosti') || `__row${i}`,
   }
   recs[i] = r
@@ -87,15 +93,15 @@ for (const [kz, idxs] of apps) {
   if (idxs.length === 1) continue
   const rank = i => (recs[i].pos === 'PRIJIMATEL' ? 0 : recs[i].pos === 'ZIADATEL' ? 1 : 2)
   const main = idxs.reduce((a, b) =>
-    recs[b].poo > recs[a].poo || (recs[b].poo === recs[a].poo && rank(b) < rank(a)) ? b : a)
+    (recs[b].zaz || recs[b].poo) > (recs[a].zaz || recs[a].poo) || ((recs[b].zaz || recs[b].poo) === (recs[a].zaz || recs[a].poo) && rank(b) < rank(a)) ? b : a)
   const mx = f => Math.max(...idxs.map(i => recs[i][f]))
   const sumPoo = idxs.reduce((s, i) => s + recs[i].poo, 0)
-  const keep = { poo: mx('poo'), zuc: mx('zuc'), pozad: mx('pozad') }
+  const keep = { poo: mx('poo'), zuc: mx('zuc'), pozad: mx('pozad'), zaz: mx('zaz') }
   if (sumPoo > keep.poo) { dupRows++; dupMoney += sumPoo - keep.poo }
   for (const i of idxs) {
     const r = recs[i]
     if (i === main) Object.assign(r, keep)
-    else { r.poo = 0; r.zuc = 0; r.pozad = 0 }
+    else { r.poo = 0; r.zuc = 0; r.pozad = 0; r.zaz = 0 }
   }
 }
 
@@ -125,7 +131,7 @@ const IMPACT = [
   { id:'dusevne',    icon:'🧠', re:/duševné zdravie/i,                       l:'odborníkov vzdelaných v duševnom zdraví' },
 ].map(x => ({ ...x, n:0, poo:0 }))
 
-const S = { pridelene:0, zazmluvnene:0, zuctovane:0, projekty:0, ziadosti:apps.size,
+const S = { pridelene:0, zazmluvnene:0, poskytnute:0, zuctovane:0, evidencne:0, projekty:0, ziadosti:apps.size,
             obce:new Set(), prijimatelia:new Set(), pillars:{}, kraje:{}, byGrp:{} }
 const CONTRACTED = new Set(['realizacia', 'ukoncene'])
 const rows = []
@@ -145,27 +151,30 @@ recs.forEach((r, i) => {
   rows.push([
     D.kraj.id(kraj), D.okres.id(g(p, ...F.okres)), D.obec.id(obec), D.stav.id(stav),
     D.kod.id(kod), entId, D.pos.id(r.pos), r.poo, r.zuc, r.pozad,
-    appId.get(r.kz), D.grp.id(grp),
+    appId.get(r.kz), D.grp.id(grp), r.zaz,
   ])
 
   // súhrn podľa skupiny stavu
-  const B = S.byGrp[grp] || (S.byGrp[grp] = { n:0, poo:0, zuc:0 })
-  if (r.poo > 0) { B.n++; B.poo += r.poo; B.zuc += r.zuc }
-  if (r.poo > 0 && grp !== 'zrusene') S.pridelene += r.poo
+  // „poo“ v súhrne = zazmluvnená suma (prijímatelia); poskytnuté a zúčtované zvlášť
+  const money = r.zaz > 0 || r.poo > 0
+  const B = S.byGrp[grp] || (S.byGrp[grp] = { n:0, poo:0, posk:0, zuc:0 })
+  if (money) { B.n++; B.poo += r.zaz; B.posk += r.poo; B.zuc += r.zuc }
+  if (r.zaz > 0 && grp !== 'zrusene') S.pridelene += r.zaz
   // ďalej len zazmluvnené projekty (v realizácii + ukončené)
-  if (r.poo > 0 && CONTRACTED.has(grp)) {
-    S.zazmluvnene += r.poo; S.zuctovane += r.zuc; S.projekty++
+  if (money && CONTRACTED.has(grp)) {
+    S.zazmluvnene += r.zaz; S.poskytnute += r.poo; S.zuctovane += r.zuc; S.projekty++
+    if (r.evid) S.evidencne += r.zaz
     if (obec) S.obce.add(obec)
     const ico = g(p, 'prijímateľ ičo', 'žiadateľ ičo') || g(p, ...F.meno)
     if (ico) S.prijimatelia.add(ico)
     const pil = pillarOf(kod) || 'ine'
     const P = S.pillars[pil] || (S.pillars[pil] = { n:0, poo:0, zuc:0 })
-    P.n++; P.poo += r.poo; P.zuc += r.zuc
+    P.n++; P.poo += r.zaz; P.zuc += r.zuc
     const K = S.kraje[kraj || 'Neznámy'] || (S.kraje[kraj || 'Neznámy'] = { n:0, poo:0 })
-    K.n++; K.poo += r.poo
+    K.n++; K.poo += r.zaz
     const vyzva = g(p, 'názov výzvy', 'nazov vyzvy')
     const hit = IMPACT.find(x => x.re.test(vyzva))
-    if (hit) { hit.n++; hit.poo += r.poo }
+    if (hit) { hit.n++; hit.poo += r.zaz }
   }
 
   chunk.push(DETAIL_FIELDS.map(aliases => {
@@ -185,11 +194,13 @@ const summary = {
   generated: new Date().toISOString().slice(0, 10),
   source: SOURCE_URL,
   totals: {
-    pridelene: round(S.pridelene), zazmluvnene: round(S.zazmluvnene), zuctovane: round(S.zuctovane),
+    alokacia: 6.4e9,
+    pridelene: round(S.pridelene), zazmluvnene: round(S.zazmluvnene), poskytnute: round(S.poskytnute), zuctovane: round(S.zuctovane),
+    evidencne: round(S.evidencne), evidencneZapocitane: INCLUDE_EVID,
     projekty: S.projekty, ziadosti: S.ziadosti,
     obce: S.obce.size, prijimatelia: S.prijimatelia.size,
   },
-  groups: Object.fromEntries(Object.entries(S.byGrp).map(([k, v]) => [k, { n:v.n, poo:round(v.poo), zuc:round(v.zuc) }])),
+  groups: Object.fromEntries(Object.entries(S.byGrp).map(([k, v]) => [k, { n:v.n, poo:round(v.poo), posk:round(v.posk), zuc:round(v.zuc) }])),
   pillars: Object.fromEntries(Object.entries(S.pillars).map(([k, v]) => [k, { n:v.n, poo:round(v.poo), zuc:round(v.zuc) }])),
   kraje: Object.fromEntries(Object.entries(S.kraje).map(([k, v]) => [k, { n:v.n, poo:round(v.poo) }])),
   impact: IMPACT.filter(x => x.n > 0).map(({ id, icon, l, n, poo }) => ({ id, icon, l, n, poo:round(poo) })),
@@ -208,7 +219,7 @@ const dSizes = dFiles.map(f => statSync(join(outDir, 'd', f)).size)
 console.log(`points.json: ${mb(pts)} (${rows.length} riadkov, ${apps.size} žiadostí)`)
 console.log(`detaily: ${dFiles.length} súborov, spolu ${mb(dSizes.reduce((a, b) => a + b, 0))}, najväčší ${mb(Math.max(...dSizes))}`)
 console.log(`duplicity: ${dupRows} žiadostí malo sumu viackrát → odstránených ${eur(dupMoney)}`)
-console.log(`zazmluvnené POO: ${eur(S.zazmluvnene)} (${S.projekty} projektov) · zúčtované: ${eur(S.zuctovane)} · vrátane pripravovaných: ${eur(S.pridelene)}`)
+console.log(`zazmluvnené (prijímatelia): ${eur(S.zazmluvnene)} (z toho evidenčné výzvy ${eur(S.evidencne)}, ${INCLUDE_EVID ? 'započítané' : 'vynechané'}) · poskytnuté: ${eur(S.poskytnute)} · zúčtované: ${eur(S.zuctovane)} · projekty: ${S.projekty}`)
 if (pts > 25 * 1024 * 1024 || Math.max(...dSizes) > 25 * 1024 * 1024)
   console.warn('POZOR: niektorý súbor je nad 25 MB limit Cloudflare!')
 console.timeEnd('hotovo za')

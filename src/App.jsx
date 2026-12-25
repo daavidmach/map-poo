@@ -273,7 +273,8 @@ function makePopup(raw, meta, color) {
   const cislo      = g(p,'číslo zmluvy','cislo zmluvy')
   const ent        = entityInfo(meno, pravnaForma)
 
-  const poo        = parseFloat(g(p,'poskytnuté poo €','poskytnuté poo','zazmluvnená suma zdroj poo','poo_suma')) || 0
+  const poo        = parseFloat(g(p,'poskytnuté poo €','poskytnuté poo','poo_suma')) || 0
+  const zaz        = postavenie === 'PRIJIMATEL' ? (parseFloat(g(p,'zazmluvnená suma zdroj poo')) || 0) : 0
   const pooZuc     = parseFloat(g(p,'zúčtované poo €','zuctovane poo','zuctovane_poo')) || 0
   const celk       = parseFloat(g(p,'celková suma projektu','celkova suma projektu','celkova_suma')) || 0
   const pozad      = parseFloat(g(p,'požadovaná suma','požadovaná suma bez dph','pozadovana suma')) || 0
@@ -284,7 +285,7 @@ function makePopup(raw, meta, color) {
   const posudenie = g(p,'posúdenie výsledok','posudenie vysledok')
   const evidencna = g(p,'projekt evidenčnej výzvy','projekt evidencnej vyzvy')
 
-  const mainSum = poo || pozad || celk
+  const mainSum = zaz || poo || pozad || celk
 
   const posLabel = {
     PRIJIMATEL: '✅ Príjemca', ZIADATEL: '📋 Žiadateľ',
@@ -322,7 +323,8 @@ function makePopup(raw, meta, color) {
         ${datumPred ? `<div class="pc-row"><span>Podaná</span><b>${datumPred}</b></div>` : ''}
         ${posudenie ? `<div class="pc-row pc-posudenie"><span>Posúdenie</span><b class="${posudenie==='SPLNENE_PODMIENKY'?'pc-ok':'pc-nok'}">${posudenie==='SPLNENE_PODMIENKY'?'✓ Splnené podmienky':posudenie}</b></div>` : ''}
         ${evidencna && evidencna==='N' ? '' : evidencna ? `<div class="pc-row"><span>Evidenčná výzva</span><b>${evidencna}</b></div>` : ''}
-        ${poo  > 0 ? `<div class="pc-row pc-money"><span>Poskytnuté POO</span><b>${fmt(poo)}</b></div>` : ''}
+        ${zaz  > 0 ? `<div class="pc-row pc-money"><span>Zazmluvnené POO</span><b>${fmt(zaz)}</b></div>` : ''}
+        ${poo  > 0 ? `<div class="pc-row pc-money"><span>Poskytnuté POO <small>(zálohy a refundácie)</small></span><b>${fmt(poo)}</b></div>` : ''}
         ${pooZuc>0 ? `<div class="pc-row"><span>Zúčtované POO</span><b>${fmt(pooZuc)}</b></div>` : ''}
         ${pozad > 0 ? `<div class="pc-row"><span>Požadovaná suma</span><b>${fmt(pozad)}${pozadDph?` <small>(DPH: ${fmt(pozadDph)})</small>`:''}</b></div>` : ''}
         ${celk  > 0 ? `<div class="pc-row pc-money"><span>Celková suma</span><b>${fmt(celk)}</b></div>` : ''}
@@ -334,10 +336,10 @@ function makePopup(raw, meta, color) {
       ${mainSum > 0 ? `
         <div class="pc-bar-wrap">
           <div class="pc-bar-track">
-            <div class="pc-bar-fill" style="width:${poo&&celk?Math.min(100,(poo/celk)*100):100}%;background:${color}"></div>
+            <div class="pc-bar-fill" style="width:${zaz&&poo?Math.min(100,(poo/zaz)*100):100}%;background:${color}"></div>
           </div>
           <div class="pc-bar-labels">
-            <span>POO: ${fmt(poo||pozad)}</span>
+            ${zaz>0 ? `<span>Poskytnuté ${fmt(poo)} zo zazmluvnených ${fmt(zaz)}</span>` : `<span>POO: ${fmt(poo||pozad)}</span>`}
             ${celk>0?`<span>Celkom: ${fmt(celk)}</span>`:''}
           </div>
         </div>` : ''}
@@ -501,9 +503,11 @@ export default function App() {
           pozad: r[9] || 0,
           app:   r[10] ?? i,
           grp:   dict.grp?.[r[11]] || 'ziadost',
+          zaz:   r[12] || 0,                       // zazmluvnená suma (iba prijímateľ)
         })).map(p => ({
           ...p,
-          zm: CONTRACTED.has(p.grp) ? p.poo : 0,   // zazmluvnené
+          zm: CONTRACTED.has(p.grp) ? p.zaz : 0,   // zazmluvnené
+          zp: CONTRACTED.has(p.grp) ? p.poo : 0,   // poskytnuté (zálohy a refundácie)
           zz: CONTRACTED.has(p.grp) ? p.zuc : 0,   // zúčtované
         }))
         setData(arr)
@@ -663,7 +667,7 @@ export default function App() {
       const jLat = (Math.sin(idx * 127.1 + 0.5) * 0.5) * jScale
       const jLng = (Math.sin(idx * 311.7 + 1.3) * 0.5) * jScale
       const meta  = grpMeta(p.grp)
-      const suma  = p.poo || p.pozad
+      const suma  = p.zaz || p.poo || p.pozad
       const r     = suma > 0 ? Math.min(14, Math.max(5, 4 + Math.log10(suma/1000+1)*3)) : 5
       const m = L.circleMarker([base[0]+jLat, base[1]+jLng], {
         radius: r,
@@ -726,6 +730,7 @@ export default function App() {
   const totalPOO        = useMemo(()=>filtered.reduce((s,p)=>s+p.zm,0),[filtered])
   const totalPozadovana = useMemo(()=>filtered.reduce((s,p)=>s+p.pozad,0),[filtered])
   const totalZuctovane  = useMemo(()=>filtered.reduce((s,p)=>s+p.zz,0),[filtered])
+  const totalPoskytnute = useMemo(()=>filtered.reduce((s,p)=>s+p.zp,0),[filtered])
   const projCount       = useMemo(()=>new Set(filtered.map(p=>p.app)).size,[filtered])
 
   // pomocník: zoskupí riadky podľa kľúča → { count (unikátne žiadosti), poo }
@@ -926,11 +931,11 @@ export default function App() {
                   <div className="st-l">požadovaná suma</div>
                 </div>
               </> : null}
-              {totalZuctovane > 0 && <>
+              {totalPoskytnute > 0 && <>
                 <div className="st-sep st-zuc"/>
-                <div className="st st-zuc">
-                  <div className="st-n st-blue">{fmt(totalZuctovane)}</div>
-                  <div className="st-l">zúčtované POO</div>
+                <div className="st st-zuc" title="Zálohy a refundácie, ktoré prijímatelia už dostali">
+                  <div className="st-n st-blue">{fmt(totalPoskytnute)}</div>
+                  <div className="st-l">poskytnuté</div>
                 </div>
               </>}
              </>}
@@ -958,6 +963,9 @@ export default function App() {
             <div className="panel panel-finance">
               <div className="panel-title">Financovanie POO</div>
               {(totalPOO > 0 || totalZuctovane > 0 || totalPozadovana > 0) ? (<>
+                <div className="fin-alok">
+                  <span>Alokácia plánu obnovy pre SR</span><b>{fmt(ALOKACIA)}</b>
+                </div>
                 <div className="fin-row">
                   {totalPOO > 0 && (
                     <div className="fin-cell">
@@ -971,30 +979,28 @@ export default function App() {
                       <div className="fin-lbl">Požadovaná suma</div>
                     </div>
                   )}
-                  {totalZuctovane > 0 && (
+                  {totalPoskytnute > 0 && (
                     <div className="fin-cell">
-                      <div className="fin-val fin-val-zuc">{fmt(totalZuctovane)}</div>
-                      <div className="fin-lbl">Zúčtované POO</div>
+                      <div className="fin-val fin-val-zuc">{fmt(totalPoskytnute)}</div>
+                      <div className="fin-lbl">Poskytnuté POO</div>
                     </div>
                   )}
                 </div>
-                {totalPOO > 0 && totalZuctovane > 0 && (
+                {totalPoskytnute > 0 && (
                   <div className="fin-bar-wrap">
                     <div className="fin-bar-track">
                       <div className="fin-bar-poo" style={{width:'100%'}}/>
-                      <div className="fin-bar-zuc" style={{width:`${Math.min(100,(totalZuctovane/totalPOO)*100)}%`}}/>
+                      <div className="fin-bar-zuc" style={{width:`${Math.min(100,(totalZuctovane/totalPoskytnute)*100)}%`}}/>
                     </div>
                     <div className="fin-bar-leg">
-                      <span className="fin-leg-poo">■ Zazml. 100%</span>
-                      <span className="fin-leg-zuc">■ Zúč. {((totalZuctovane/totalPOO)*100).toFixed(0)}%</span>
+                      <span className="fin-leg-poo">■ Poskytnuté (zálohy a refundácie)</span>
+                      <span className="fin-leg-zuc">■ z toho zúčtované {fmt(totalZuctovane)}</span>
                     </div>
                   </div>
                 )}
-                {filtered.length === data.length && (
-                  <div className="fin-note">
-                    Alokácia plánu obnovy pre SR: <b>6,4 mld €</b> · zazmluvnené <b>{((totalPOO/ALOKACIA)*100).toFixed(0)} %</b>
-                  </div>
-                )}
+                <div className="fin-note">
+                  Zazmluvnené = sumy zmlúv prijímateľov. Poskytnuté = peniaze, ktoré prijímatelia už dostali ako zálohy a refundácie; zúčtovaná je tá časť, ktorú už vyúčtovali.
+                </div>
               </>) : (
                 <p className="fin-empty-msg">Pre tento výber nie sú v datasete finančné údaje (napr. partneri projektov sumu nevykazujú).</p>
               )}

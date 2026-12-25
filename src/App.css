@@ -1372,3 +1372,8 @@ body.theme-light .srch-back { background: rgba(30, 50, 80, .25); }
   .hdr-filters .sel { min-width: 96px; }
 }
 .srch-open { flex-shrink: 0; white-space: nowrap; }
+
+/* alokácia ako pevné číslo (nesčítava sa s ostatnými) */
+.fin-alok { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 7px 10px; margin-bottom: 10px;
+  border-radius: 8px; border: 1px dashed var(--bdr2); font-size: 12px; color: var(--txt2); }
+.fin-alok b { color: var(--txt0); font-size: 14px; }

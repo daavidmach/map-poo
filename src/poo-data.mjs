@@ -79,7 +79,10 @@ export const F = {
   meno:  ['prijímateľ meno a priezvisko / názov','žiadateľ meno a priezvisko / názov','ziadatel meno a priezvisko / nazov','ziadatel'],
   forma: ['prijímateľ právna forma','žiadateľ právna forma','pravna forma','právna forma'],
   pos:   ['prijímateľ postavenie','žiadateľ postavenie','prijimatel postavenie','ziadatel postavenie'],
-  poo:   ['poskytnuté poo €','poskytnuté poo','zazmluvnená suma zdroj poo','poo_suma','poskytute poo'],
+  // poskytnuté = zálohy a refundácie, ktoré prijímateľ už dostal (peniaze v obehu); zazmluvnené počítame zvlášť
+  poo:   ['poskytnuté poo €','poskytnuté poo','poskytute poo','poo_suma'],
+  zaz:   ['zazmluvnená suma zdroj poo','zazmluvnena suma zdroj poo'],
+  evid:  ['projekt evidenčnej výzvy','projekt evidencnej vyzvy'],
   zuc:   ['zúčtované poo €','zuctovane poo €','zuctovane poo','zuctovane_poo'],
   pozad: ['požadovaná suma','požadovaná suma bez dph','pozadovana suma'],
 }
@@ -100,6 +103,7 @@ export const DETAIL_FIELDS = [
   ['dátum uzavretia zmluvy','datum uzavretia zmluvy','datum_zmluvy','datum zmluvy'],
   ['dátum crz','datum crz'],
   ['číslo zmluvy','cislo zmluvy'],
+  F.zaz,
   F.poo,
   F.zuc,
   ['celková suma projektu','celkova suma projektu','celkova_suma','celkova suma'],
