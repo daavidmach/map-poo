@@ -275,6 +275,7 @@ function makePopup(raw, meta, color) {
 
   const poo        = parseFloat(g(p,'poskytnuté poo €','poskytnuté poo','poo_suma')) || 0
   const zaz        = postavenie === 'PRIJIMATEL' ? (parseFloat(g(p,'zazmluvnená suma zdroj poo')) || 0) : 0
+  const evidVydavok = zaz > 0 && !g(raw,'link crz','link_crz')
   const pooZuc     = parseFloat(g(p,'zúčtované poo €','zuctovane poo','zuctovane_poo')) || 0
   const celk       = parseFloat(g(p,'celková suma projektu','celkova suma projektu','celkova_suma')) || 0
   const pozad      = parseFloat(g(p,'požadovaná suma','požadovaná suma bez dph','pozadovana suma')) || 0
@@ -323,7 +324,7 @@ function makePopup(raw, meta, color) {
         ${datumPred ? `<div class="pc-row"><span>Podaná</span><b>${datumPred}</b></div>` : ''}
         ${posudenie ? `<div class="pc-row pc-posudenie"><span>Posúdenie</span><b class="${posudenie==='SPLNENE_PODMIENKY'?'pc-ok':'pc-nok'}">${posudenie==='SPLNENE_PODMIENKY'?'✓ Splnené podmienky':posudenie}</b></div>` : ''}
         ${evidencna && evidencna==='N' ? '' : evidencna ? `<div class="pc-row"><span>Evidenčná výzva</span><b>${evidencna}</b></div>` : ''}
-        ${zaz  > 0 ? `<div class="pc-row pc-money"><span>Zazmluvnené POO</span><b>${fmt(zaz)}</b></div>` : ''}
+        ${zaz  > 0 ? `<div class="pc-row pc-money"><span>${evidVydavok ? 'Evidenčný výdavok <small>(bez zmluvy v CRZ)</small>' : 'Zazmluvnené POO'}</span><b>${fmt(zaz)}</b></div>` : ''}
         ${poo  > 0 ? `<div class="pc-row pc-money"><span>Poskytnuté POO <small>(zálohy a refundácie)</small></span><b>${fmt(poo)}</b></div>` : ''}
         ${pooZuc>0 ? `<div class="pc-row"><span>Zúčtované POO</span><b>${fmt(pooZuc)}</b></div>` : ''}
         ${pozad > 0 ? `<div class="pc-row"><span>Požadovaná suma</span><b>${fmt(pozad)}${pozadDph?` <small>(DPH: ${fmt(pozadDph)})</small>`:''}</b></div>` : ''}
@@ -339,7 +340,7 @@ function makePopup(raw, meta, color) {
             <div class="pc-bar-fill" style="width:${zaz&&poo?Math.min(100,(poo/zaz)*100):100}%;background:${color}"></div>
           </div>
           <div class="pc-bar-labels">
-            ${zaz>0 ? `<span>Poskytnuté ${fmt(poo)} zo zazmluvnených ${fmt(zaz)}</span>` : `<span>POO: ${fmt(poo||pozad)}</span>`}
+            ${zaz>0 ? `<span>Poskytnuté ${fmt(poo)} z ${fmt(zaz)}</span>` : `<span>POO: ${fmt(poo||pozad)}</span>`}
             ${celk>0?`<span>Celkom: ${fmt(celk)}</span>`:''}
           </div>
         </div>` : ''}
@@ -504,12 +505,17 @@ export default function App() {
           app:   r[10] ?? i,
           grp:   dict.grp?.[r[11]] || 'ziadost',
           zaz:   r[12] || 0,                       // zazmluvnená suma (iba prijímateľ)
-        })).map(p => ({
-          ...p,
-          zm: CONTRACTED.has(p.grp) ? p.zaz : 0,   // zazmluvnené
-          zp: CONTRACTED.has(p.grp) ? p.poo : 0,   // poskytnuté (zálohy a refundácie)
-          zz: CONTRACTED.has(p.grp) ? p.zuc : 0,   // zúčtované
-        }))
+          crz:   r[13] === 1,                      // má zmluvu v CRZ → zazmluvnené; inak evidenčný výdavok
+        })).map(p => {
+          const c = CONTRACTED.has(p.grp)
+          return {
+            ...p,
+            zm: c && p.crz ? p.zaz : 0,   // zazmluvnené (zmluva v CRZ)
+            zp: c && p.crz ? p.poo : 0,   // poskytnuté (zálohy a refundácie)
+            zz: c && p.crz ? p.zuc : 0,   // zúčtované
+            ze: c && !p.crz ? p.zaz : 0,  // evidenčné výdavky (rezorty, reformy, paušálne výdavky)
+          }
+        })
         setData(arr)
         setLoading(false)
       })
@@ -731,6 +737,7 @@ export default function App() {
   const totalPozadovana = useMemo(()=>filtered.reduce((s,p)=>s+p.pozad,0),[filtered])
   const totalZuctovane  = useMemo(()=>filtered.reduce((s,p)=>s+p.zz,0),[filtered])
   const totalPoskytnute = useMemo(()=>filtered.reduce((s,p)=>s+p.zp,0),[filtered])
+  const totalEvidencne  = useMemo(()=>filtered.reduce((s,p)=>s+p.ze,0),[filtered])
   const projCount       = useMemo(()=>new Set(filtered.map(p=>p.app)).size,[filtered])
 
   // pomocník: zoskupí riadky podľa kľúča → { count (unikátne žiadosti), poo }
@@ -998,8 +1005,14 @@ export default function App() {
                     </div>
                   </div>
                 )}
+                {totalEvidencne > 0 && (
+                  <div className="fin-evid" title="Záznamy bez zmluvy v CRZ — výdavky rezortov, reformy, paušálne výdavky">
+                    <span>Evidenčné výdavky rezortov <small>(bez zmluvy v CRZ, mimo zazmluvnených)</small></span>
+                    <b>{fmt(totalEvidencne)}</b>
+                  </div>
+                )}
                 <div className="fin-note">
-                  Zazmluvnené = sumy zmlúv prijímateľov. Poskytnuté = peniaze, ktoré prijímatelia už dostali ako zálohy a refundácie; zúčtovaná je tá časť, ktorú už vyúčtovali.
+                  Zazmluvnené = zmluvy prijímateľov zverejnené v CRZ. Poskytnuté = peniaze, ktoré prijímatelia už dostali ako zálohy a refundácie; zúčtovaná je tá časť, ktorú už vyúčtovali.
                 </div>
               </>) : (
                 <p className="fin-empty-msg">Pre tento výber nie sú v datasete finančné údaje (napr. partneri projektov sumu nevykazujú).</p>

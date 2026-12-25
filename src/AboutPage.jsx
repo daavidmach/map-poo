@@ -113,19 +113,20 @@ export default function AboutPage({ onClose, theme, onToggleTheme }) {
           {/* ── Veľké čísla ──────────────────────────────────── */}
           <section className="ab-stats">
             <BigStat value={t.zazmluvnene} format={eur} tone="green"
-              label="zazmluvnených v projektoch prijímateľov"
-              sub={`Alokácia plánu obnovy pre SR je ${eur(ALOKACIA)}.`} />
+              label="zazmluvnených — zmluvy prijímateľov zverejnené v CRZ"
+              bar={(t.zazmluvnene / ALOKACIA) * 100}
+              sub={`${((t.zazmluvnene / ALOKACIA) * 100).toFixed(0)} % z alokácie plánu obnovy pre SR (${eur(ALOKACIA)})${t.evidencne?.zazmluvnene ? ` · ďalších ${eur(t.evidencne.zazmluvnene)} sú evidenčné výdavky rezortov bez zmluvy v CRZ` : ''}`} />
             <BigStat value={t.poskytnute ?? 0} format={eur} tone="blue"
               label="už poskytnutých prijímateľom ako zálohy a refundácie"
               bar={t.poskytnute ? (t.zuctovane / t.poskytnute) * 100 : 0}
               sub={t.poskytnute ? `z toho ${eur(t.zuctovane)} (${((t.zuctovane / t.poskytnute) * 100).toFixed(0)} %) už prijímatelia vyúčtovali` : ''} />
             <BigStat value={t.projekty} format={num} tone="orange"
-              label="projektov dostalo peniaze"
+              label="projektov so zmluvou v CRZ"
               split={[
-                { k:'run',  n: s.groups?.realizacia?.n || 0, l:'práve beží' },
-                { k:'done', n: s.groups?.ukoncene?.n || 0,   l:'už dokončené' },
+                { k:'run',  n: t.run ?? s.groups?.realizacia?.n ?? 0, l:'práve beží' },
+                { k:'done', n: t.done ?? s.groups?.ukoncene?.n ?? 0,   l:'už dokončené' },
               ]}
-              sub={`${num(s.groups?.realizacia?.n || 0)} práve beží · ${num(s.groups?.ukoncene?.n || 0)} už dokončených`} />
+              sub={`${num(t.run ?? s.groups?.realizacia?.n ?? 0)} práve beží · ${num(t.done ?? s.groups?.ukoncene?.n ?? 0)} už dokončených`} />
             <BigStat value={t.obce} format={num} tone="purple"
               label="obcí a miest má aspoň jeden projekt"
               sub="Pozrite si tú svoju na mape →"
@@ -222,9 +223,11 @@ export default function AboutPage({ onClose, theme, onToggleTheme }) {
             </details>
             <details>
               <summary>Čo znamená „zazmluvnené“, „poskytnuté“ a „zúčtované“?</summary>
-              <p><b>Zazmluvnené</b> je súčet zmlúv prijímateľov pri projektoch, ktoré sú v realizácii alebo už
-                ukončené (vrátane národných projektov ministerstiev). Partnerov nepočítame zvlášť, sú súčasťou
+              <p><b>Zazmluvnené</b> je súčet zmlúv prijímateľov, ktoré sú zverejnené v Centrálnom registri zmlúv,
+                pri projektoch v realizácii alebo už ukončených. Partnerov nepočítame zvlášť, sú súčasťou
                 prijímateľa. Zrušené, neschválené a späťvzaté projekty nezapočítavame.</p>
+              <p>Záznamy bez zmluvy v CRZ sú <b>evidenčné výdavky</b> — napríklad výdavky rezortov, reformy
+                či paušálne výdavky. Uvádzame ich zvlášť a do zazmluvnenej sumy, krajov ani oblastí ich nezapočítavame.</p>
               <p><b>Poskytnuté</b> sú peniaze, ktoré prijímatelia už dostali ako zálohy a refundácie — sú v obehu.
                 <b> Zúčtovaná</b> je tá časť z nich, ktorú prijímatelia už vyúčtovali.</p>
               <p>Celková alokácia plánu obnovy pre Slovensko je 6,4 mld €. Je to pevná suma, ktorú
